@@ -1,0 +1,446 @@
+[mcu EBB1]
+#purple tool, originally right side, t1:
+canbus_uuid: 2555b674f951
+
+
+[extruder1]
+step_pin: EBB1: PD0
+dir_pin: EBB1: PD1
+enable_pin: !EBB1: PD2
+max_extrude_only_distance: 200
+max_extrude_only_velocity: 120
+max_extrude_cross_section: 5
+rotation_distance: 4.637   # ldo orbiter v2.0
+#microsteps: 16
+microsteps: 8 #was 16 as above, reduced to 8 to reduce CAN bus load
+full_steps_per_rotation: 200    #200 for 1.8 degree, 400 for 0.9 degree
+nozzle_diameter: 0.400
+filament_diameter: 1.75
+heater_pin: EBB1: PB13
+sensor_type: Generic 3950
+sensor_pin: EBB1: PA3
+min_temp: 10
+max_temp: 310
+max_power: 1.0
+min_extrude_temp: 170
+control = pid
+pid_Kp=40.745 
+pid_Ki=8.762 
+pid_Kd=47.367
+# pid_Kp=40.465 
+# pid_Ki=2.781 
+# pid_Kd=147.193
+pressure_advance: 0.025 #0.0324
+pressure_advance_smooth_time: 0.04
+
+[tmc2209 extruder1]
+uart_pin: EBB1: PA15
+interpolate: false
+run_current: 0.85 #**
+hold_current: 0.100
+sense_resistor: 0.11 #**
+stealthchop_threshold: 0
+driver_TBL: 0
+driver_HEND: 6
+driver_HSTRT: 7
+driver_TOFF: 4
+
+
+
+
+[fan_generic T1_partfan]
+pin: EBB1: PA0
+
+[heater_fan T1_hotend_fan]
+# pin: EBB1: PA1
+# tachometer_pin: EBB1: PB9
+pin: EBB1: PA1
+max_power: 1
+fan_speed: 1
+kick_start_time: 0.5
+heater: extruder1
+heater_temp: 60.0
+
+
+[gcode_macro T1]
+variable_color: ""
+gcode:
+  SELECT_TOOL T=1
+
+[tool T1]
+tool_number: 1
+extruder: extruder1
+fan: T1_partfan
+
+
+
+
+
+####################################################################################
+
+# gcode_x_offset: -.325	
+# gcode_y_offset: -.0729
+# gcode_z_offset: -7.91125
+# 0.176563,0.400000,-7.911250
+# 1.204063	-0.623438	0.43375
+# -0.235938,0.828125,-8.341250
+
+# gcode_x_offset: -.236	
+# gcode_y_offset: -.828
+# gcode_z_offset: -8.341
+
+# gcode_x_offset: -.439	
+# gcode_y_offset: .767
+# gcode_z_offset: -8.319
+# -0.439063,0.767188,-8.318750
+
+
+# gcode_x_offset: -.439	
+# gcode_y_offset: .767
+# gcode_z_offset: -8.319
+# gcode_z_offset: -8.45
+
+
+
+# gcode_x_offset: -.368
+# gcode_y_offset: .652
+# # gcode_z_offset: -10.2 
+# # gcode_z_offset: -9.7
+# gcode_z_offset: -11.2
+
+# -0.357812,0.651562,-10.195000
+
+# latest from nudge
+# -0.396875,0.735937,-7.861250
+
+# -0.470312,0.667188,-8.437500
+# gcode_x_offset: -.470
+# gcode_y_offset: .667
+# gcode_z_offset: -8.438
+
+# -0.446094,0.675000,-8.457500
+# gcode_x_offset: -.446
+# gcode_y_offset: .675
+# gcode_z_offset: -8.458
+
+#did an idex test print and this tool was 0.3mm too low so i will add .3 to y and it's a bit too low on z so i'll add 0.1
+# gcode_x_offset: -.446
+# gcode_y_offset: .975
+# gcode_z_offset: -8.358
+
+# it was actually .3 too high, so the second test was .65 too high so i'll subtract .65, z is good now
+# gcode_x_offset: -.446
+# gcode_y_offset: .625
+# gcode_z_offset: -8.358
+# # from axiscope
+# gcode_x_offset: -0.366
+# gcode_y_offset: 0.315
+
+#from axioscope
+# gcode_x_offset: -0.346
+# gcode_y_offset: 0.165
+# gcode_z_offset: 0.0
+
+#from zxioscope 29 dec 2026
+gcode_x_offset: -0.346
+gcode_y_offset: 0.165
+gcode_z_offset: -7.224
+
+####################################################################################
+
+
+
+
+# params_park_x: 292.1 
+# params_park_y: 12.2
+# params_park_z: 256.2
+
+params_park_x: 292.1
+params_park_y: 10
+params_park_z: 248.4
+
+params_input_shaper_type_x: 'ei'
+params_input_shaper_freq_x: 48.8
+
+params_input_shaper_type_y: '2hump_ei'
+params_input_shaper_freq_y: 73.8
+
+
+[tool_probe T1]
+pin: EBB1:PB6
+tool: 1
+# was -.55 until 2026-12-29, when homing.cfg stopped adding it a second time
+z_offset: -1.10
+speed: 7.0
+samples: 2
+samples_result: median
+sample_retract_dist: 4.0
+samples_tolerance: 0.02
+samples_tolerance_retries: 3
+activate_gcode:
+    _TAP_PROBE_ACTIVATE HEATER=extruder
+
+#[multi_fan T1_partfan]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+## Check what thermistor type you have. See https://www.klipper3d.org/Config_Reference.html#common-thermistors for common thermistor types.
+## Use "Generic 3950" for NTC 100k 3950 thermistors
+## rapido 2 hf/uhf apparently uses "104nt" according to phaetus, previously i had generic 3950, and my overhangs were SHIIIIIIIIIIIT. maybe it was too hot?, seemed like it
+
+
+
+
+
+
+
+
+
+
+
+
+#green tool, originally t0:
+#canbus_uuid: 02cf83301a6b
+
+# [adxl345]
+# cs_pin: EBB0: PB12
+# spi_software_sclk_pin: EBB0: PB10
+# spi_software_mosi_pin: EBB0: PB11
+# spi_software_miso_pin: EBB0: PB2
+# axes_map: x,y,z
+
+# [extruder]
+# step_pin: et0:PD0
+# dir_pin: !et0:PD1
+# enable_pin: !et0:PD2
+# microsteps: 16
+# rotation_distance: 22.92 #  #22.23
+# gear_ratio: 50:10
+# nozzle_diameter: 0.400
+# filament_diameter: 1.750
+# heater_pin: et0:PB13
+# sensor_type: MAX31865
+# sensor_pin: et0:PA4
+# spi_bus: spi1
+# rtd_nominal_r: 100
+# rtd_reference_r: 430
+# rtd_num_of_wires: 2
+# control: pid
+# pid_Kp=28.698
+# pid_Ki=1.952
+# pid_Kd=105.465
+# min_temp: -10
+# max_temp: 300
+# min_extrude_temp: 180
+# pressure_advance: 0.035                                               # See tuning pressure advance doc
+# pressure_advance_smooth_time: 0.040
+
+# [tmc2209 extruder]
+# uart_pin: et0:PA15
+# run_current: 0.45
+# hold_current: 0.1
+# driver_TPOWERDOWN: 20
+# stealthchop_threshold: 999999
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# kick_start_time: 0.5
+# off_below: 0.10
+
+# ##  Print Cooling Fan - FAN0
+# [fan]
+# pin: EBB: PA1
+# kick_start_time: 0.5
+# ##  Depending on your fan, you may need to increase this value
+# ##  if your fan will not start. Can change cycle_time (increase)
+# ##  if your fan is not able to slow down effectively
+# off_below: 0.10
+
+
+# [heater_fan T0_hotend_fan]
+# pin: EBB0:PA1
+# heater: extruder
+# heater_temp: 50.0
+
+
+
+##  Hotend Fan - FAN1
+
+
+
+
+
+
+
+
+
+
+
+
+
+##  If you are experiencing back flow, you can reduce fan_speed
+#fan_speed: 1.0
+
+# [adxl345]
+#  cs_pin: et0:PB12
+#  spi_software_sclk_pin: et0:PB10
+#  spi_software_mosi_pin: et0:PB11
+#  spi_software_miso_pin: et0:PB2
+#  axes_map: x,z,y
+
+
+
+
+
+
+
+
+
+
+
+
+#params_type: 'rods_mini_hookon'
+#fan: multi_fan T1_partfan
+#fan: fan_generic T1_partfan
+#offset used to be tree and minus opointsev for yandx
+
+#working below
+#gcode_x_offset: -1.10
+#just a test below
+#gcode_x_offset: -.3131
+#first nudge test below
+#gcode_x_offset: -0.86875 
+#from idex calibration print
+#gcode_x_offset: -.8
+# gcode_x_offset: -.680
+# gcode_x_offset: -1.38
+#from find-tool-offsets
+# gcode_x_offset: -.894
+
+
+#working below
+#gcode_y_offset: -0.65
+#just a test below
+#gcode_y_offset: -.1125
+#first nudge test below
+#gcode_y_offset: -0.710938
+#from idex calibration print
+#gcode_y_offset: -1
+#gcode_y_offset: -.604
+# gcode_y_offset: -.8
+#from find-tool-offsets
+# gcode_y_offset: -.923
+
+
+
+#gcode_z_offset: 2.98
+#gcode_z_offset: .38#was a little too low on 26oct24
+#26oct24 want to raise the nozzle, so i'll try adding 0.05 to the .38 it was previously
+
+#working below
+#gcode_z_offset: -.75
+#just a test below
+#gcode_z_offset: -.39
+#first nudge test below
+#gcode_z_offset: 0.65
+#the one above was working good, but i adjusted the stabilizing screws on t0, so i think that f'd everything
+#gcode_z_offset: 0.43
+#stock tz-v6 nozzle
+#gcode_z_offset: .85
+#cheap bitmetal .6 nozzle
+#gcode_z_offset: 3.35
+# gcode_z_offset: -.25
+#from find-tool-offsets
+#gcode_z_offset: -.667
+#gcode_z_offset: -.367
+#gcode_z_offset: -1.8
+#gcode_z_offset: -.367
+# gcode_z_offset: -.017
+# gcode_z_offset: .083
+
+
+
+
+#was .42 but idk i think i fucked it so i'll try .37
+#^ tried to raise z offset from -.4 to +.1, so i just put +.1 in here...
+#i thought z was like 2.7, then tried 2.95, still fucked lol, this 3.2 seemed deecent
+#gcode z offset was 3.2 then i had to bring it down to 2.98, and previously it had 3.2 which is what showed up in klipper, so maybe i can just put whatever klipper shows in that slot and it'll work???
+#that didn't work, i'll try ... no that should have worked? hmm...
+
+# Position with the toolhead aligned with the dock
+# this is after homing with t1-sb
+# params_park_x: 276.4
+# params_park_y: 22.3
+# params_park_z: 246.907
+# this is after homing with t0-db
+#left dock park:
+#params_park_x: 5.3
+# params_park_x: 291.1
+# params_park_y: 5.2
+# params_park_z: 257.2
+
+# params_park_x: 291.1
+# params_park_y: 5.5
+# params_park_z: 257
+
+# params_type: 'sc'
+# #This is the path the tool change takes. Shouldn't have to change it. Unless
+# #you are using a custom dock
+# # params_sc_path: [{'y':9.5 ,'z':4}, {'y':9.5, 'z':2}, {'y':5.5, 'z':0}, {'z':0, 'y':0, 'f':0.5}, {'z':-10, 'y':0}, {'z':-10, 'y':26}]
+# params_sc_path: [{'y':15 ,'z':4}, {'y':9.5, 'z':2}, {'y':5.5, 'z':0}, {'z':0, 'y':0, 'f':0.5}, {'z':-10, 'y':0}, {'z':-10, 'y':16}]
+
+# params_input_shaper_damping_ratio_x: 0.01
+# params_input_shaper_damping_ratio_y: 0.01  
+
+# [adxl345]
+# cs_pin: EBB1: PB12
+# spi_software_sclk_pin: EBB1: PB10
+# spi_software_mosi_pin: EBB1: PB11
+# spi_software_miso_pin: EBB1: PB2
+# axes_map: x,y,z
+
+# [resonance_tester]
+# accel_chip: adxl345
+# probe_points:
+#     150, 150, 20
+#
+
+# This file contains common pin mappings for the BIGTREETECH EBBCan
+# Canbus board. To use this config, the firmware should be compiled for the
+# STM32G0B1 with "8 MHz crystal" and "USB (on PA11/PA12)" or "CAN bus (on PB0/PB1)".
+# The "EBB Can" micro-controller will be used to control the components on the nozzle.
+
+# See docs/Config_Reference.md for a description of parameters.
+
+#[mcu et0]
+#canbus_uuid:bafd9b10a1b4
+
